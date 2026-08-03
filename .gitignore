@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+htmlcov/
+.coverage
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Run history — local/CI state, not committed (PRD.md: "local state",
+# Architecture.md §9: no persistent hosting for this project). The
+# folder itself is tracked (via .gitkeep) so it exists after a fresh
+# clone; its generated contents are not.
+eval_runs/*
+!eval_runs/.gitkeep
+
+# Editor
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Secrets — never commit, per Rules.md §10
+.env
+.env.*
+!.env.example
+
+# Editor/agent local settings (not part of the public repo)
+.claude/

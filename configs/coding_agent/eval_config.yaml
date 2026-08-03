@@ -1,0 +1,213 @@
+# eval_config.yaml for project "coding-agent" (Phase 2).
+#
+# This config migrates coding-agent's original Phase 3 test set (the 16
+# closed click/jinja/werkzeug issues) into the harness's declarative
+# format. Each case's `golden` block carries the ORIGINAL, frozen
+# per-case outcome from the 2026-08-01 run (orig_status,
+# orig_files_found, orig_patch_correct) alongside the expected_files the
+# merged fix touched.
+#
+# Why the frozen original outcome lives here: coding-agent's original
+# task-completion metric was a MANUAL judgment (its patch_correct flag was
+# set by hand, not auto-derived), and the agent reads the live GitHub
+# HEAD of each repo, so a fresh re-run today cannot reproduce the original
+# numbers. Scoring is therefore deterministic from this frozen data, and
+# the regression test asserts the harness reproduces the published
+# Phase 3 numbers EXACTLY. See eval_pipeline.scorers.coding_agent for the
+# full rationale and for how to opt into a live re-run instead.
+config_version: 1
+project: coding-agent
+scorer: "eval_pipeline.scorers.coding_agent:CodingAgentScorer"
+cases:
+  - id: click-issue-2819
+    input:
+      repo: "pallets/click"
+      issue_number: 2819
+      issue_title: "help not resolving automatically"
+    golden:
+      expected_files: ["src/click/core.py"]
+      orig_status: "insufficient_context"
+      orig_files_found: []
+      orig_patch_correct: null
+    metadata:
+      issue_url: "https://github.com/pallets/click/issues/2819"
+  - id: click-issue-2809
+    input:
+      repo: "pallets/click"
+      issue_number: 2809
+      issue_title: "`@click.Option` with `'hide_input' = True` (used for password) and custom `type` parameter doesn't show custom error message"
+    golden:
+      expected_files: ["src/click/termui.py"]
+      orig_status: "insufficient_context"
+      orig_files_found: ["src/click/types.py", "src/click/termui.py", "src/click/core.py", "src/click/decorators.py"]
+      orig_patch_correct: null
+    metadata:
+      issue_url: "https://github.com/pallets/click/issues/2809"
+  - id: click-issue-3360
+    input:
+      repo: "pallets/click"
+      issue_number: 3360
+      issue_title: "Empty output from `HelpFormatter.write_usage` for a program without arguments"
+    golden:
+      expected_files: ["src/click/formatting.py"]
+      orig_status: "insufficient_context"
+      orig_files_found: ["src/click/formatting.py", "src/click/__init__.py", "src/click/core.py"]
+      orig_patch_correct: null
+    metadata:
+      issue_url: "https://github.com/pallets/click/issues/3360"
+  - id: click-issue-3403
+    input:
+      repo: "pallets/click"
+      issue_number: 3403
+      issue_title: "\"default\" behaviour in Click 8.3.x changes with enable/disable boolean flag pair"
+    golden:
+      expected_files: ["src/click/core.py"]
+      orig_status: "insufficient_context"
+      orig_files_found: []
+      orig_patch_correct: null
+    metadata:
+      issue_url: "https://github.com/pallets/click/issues/3403"
+  - id: click-issue-3067
+    input:
+      repo: "pallets/click"
+      issue_number: 3067
+      issue_title: "`pyright --verifytypes` reports incomplete coverage"
+    golden:
+      expected_files: ["src/click/core.py"]
+      orig_status: "insufficient_context"
+      orig_files_found: ["src/click/core.py", "src/click/exceptions.py"]
+      orig_patch_correct: null
+    metadata:
+      issue_url: "https://github.com/pallets/click/issues/3067"
+  - id: click-issue-3458
+    input:
+      repo: "pallets/click"
+      issue_number: 3458
+      issue_title: "`get_parameter_source()` returns `None` in 8.4.0"
+    golden:
+      expected_files: ["src/click/core.py"]
+      orig_status: "success"
+      orig_files_found: ["src/click/core.py", "src/click/shell_completion.py"]
+      orig_patch_correct: true
+    metadata:
+      issue_url: "https://github.com/pallets/click/issues/3458"
+  - id: jinja-issue-1637
+    input:
+      repo: "pallets/jinja"
+      issue_number: 1637
+      issue_title: "Template filename on Windows may have `altsep`"
+    golden:
+      expected_files: ["nbconvert/exporters/html.py", "nbconvert/filters/ansi.py", "setup.py"]
+      orig_status: "insufficient_context"
+      orig_files_found: ["src/jinja2/loaders.py", "src/jinja2/bccache.py", "src/jinja2/environment.py"]
+      orig_patch_correct: null
+    metadata:
+      issue_url: "https://github.com/pallets/jinja/issues/1637"
+  - id: jinja-issue-1400
+    input:
+      repo: "pallets/jinja"
+      issue_number: 1400
+      issue_title: "`Markup.__init__` causes error"
+    golden:
+      expected_files: ["src/jinja2/utils.py"]
+      orig_status: "success"
+      orig_files_found: ["src/jinja2/environment.py", "src/jinja2/meta.py"]
+      orig_patch_correct: false
+    metadata:
+      issue_url: "https://github.com/pallets/jinja/issues/1400"
+  - id: jinja-issue-1198
+    input:
+      repo: "pallets/jinja"
+      issue_number: 1198
+      issue_title: "TypeError: argument of type 'StrictUndefined' is not iterable when callin `value in dict` with missing key"
+    golden:
+      expected_files: ["src/jinja2/runtime.py"]
+      orig_status: "insufficient_context"
+      orig_files_found: ["src/jinja2/debug.py", "src/jinja2/environment.py"]
+      orig_patch_correct: null
+    metadata:
+      issue_url: "https://github.com/pallets/jinja/issues/1198"
+  - id: werkzeug-issue-2364
+    input:
+      repo: "pallets/werkzeug"
+      issue_number: 2364
+      issue_title: "`ResponseCacheControl.s_maxage` raises error when set to an int"
+    golden:
+      expected_files: ["src/werkzeug/datastructures.py"]
+      orig_status: "insufficient_context"
+      orig_files_found: ["src/werkzeug/datastructures/cache_control.py"]
+      orig_patch_correct: null
+    metadata:
+      issue_url: "https://github.com/pallets/werkzeug/issues/2364"
+  - id: werkzeug-issue-2262
+    input:
+      repo: "pallets/werkzeug"
+      issue_number: 2262
+      issue_title: "X-Forwarded-For Proxy Fix - does not work with IPv6 Addresses"
+    golden:
+      expected_files: ["src/werkzeug/middleware/proxy_fix.py"]
+      orig_status: "insufficient_context"
+      orig_files_found: ["src/werkzeug/wsgi.py", "src/werkzeug/testapp.py"]
+      orig_patch_correct: null
+    metadata:
+      issue_url: "https://github.com/pallets/werkzeug/issues/2262"
+  - id: werkzeug-issue-2021
+    input:
+      repo: "pallets/werkzeug"
+      issue_number: 2021
+      issue_title: "werkzeug.serving.DechunkedInput.read returns more than what was asked for"
+    golden:
+      expected_files: ["src/werkzeug/serving.py"]
+      orig_status: "insufficient_context"
+      orig_files_found: []
+      orig_patch_correct: null
+    metadata:
+      issue_url: "https://github.com/pallets/werkzeug/issues/2021"
+  - id: werkzeug-issue-1971
+    input:
+      repo: "pallets/werkzeug"
+      issue_number: 1971
+      issue_title: "User agents not being detected"
+    golden:
+      expected_files: ["src/werkzeug/useragents.py"]
+      orig_status: "success"
+      orig_files_found: ["src/werkzeug/utils.py", "src/werkzeug/_reloader.py", "src/werkzeug/http.py", "src/werkzeug/exceptions.py"]
+      orig_patch_correct: false
+    metadata:
+      issue_url: "https://github.com/pallets/werkzeug/issues/1971"
+  - id: werkzeug-issue-875
+    input:
+      repo: "pallets/werkzeug"
+      issue_number: 875
+      issue_title: "werkzeug.formparser is really slow with large binary uploads"
+    golden:
+      expected_files: ["setup.py", "src/werkzeug/_internal.py", "src/werkzeug/formparser.py", "src/werkzeug/sansio/multipart.py"]
+      orig_status: "insufficient_context"
+      orig_files_found: ["src/werkzeug/sansio/utils.py", "src/werkzeug/wsgi.py", "src/werkzeug/serving.py", "src/werkzeug/sansio/request.py"]
+      orig_patch_correct: null
+    metadata:
+      issue_url: "https://github.com/pallets/werkzeug/issues/875"
+  - id: werkzeug-issue-1937
+    input:
+      repo: "pallets/werkzeug"
+      issue_number: 1937
+      issue_title: "range request on empty file should return 200 instead of 416"
+    golden:
+      expected_files: ["src/werkzeug/wrappers/response.py"]
+      orig_status: "insufficient_context"
+      orig_files_found: ["src/werkzeug/wrappers/response.py", "src/werkzeug/http.py", "src/werkzeug/exceptions.py", "src/werkzeug/datastructures/range.py"]
+      orig_patch_correct: null
+    metadata:
+      issue_url: "https://github.com/pallets/werkzeug/issues/1937"
+  - id: werkzeug-issue-1832
+    input:
+      repo: "pallets/werkzeug"
+      issue_number: 1832
+      issue_title: "Fails to color Windows console"
+    golden:
+      expected_files: ["src/werkzeug/_internal.py", "src/werkzeug/serving.py"]
+      orig_status: "success"
+      orig_files_found: ["src/werkzeug/testapp.py", "src/werkzeug/user_agent.py", "src/werkzeug/formparser.py", "src/werkzeug/_internal.py"]
+      orig_patch_correct: false
+    metadata:
+      issue_url: "https://github.com/pallets/werkzeug/issues/1832"

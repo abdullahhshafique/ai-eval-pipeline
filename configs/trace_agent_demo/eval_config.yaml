@@ -1,0 +1,56 @@
+# eval_config.yaml for the synthetic "trace-agent-demo" project (Phase 4).
+#
+# This is the SECOND worked example proving the harness contract generalizes
+# beyond coding-agent's diff-matching. Here the golden data is an ordered
+# multi-step *trace* (what a plan/orchestrate-style agent emits), and the
+# actual_trace is the synthetic agent's recorded output for each case. All
+# values are frozen, deterministic, and hand-checkable — see
+# docs/onboarding.md for the walkthrough that builds a project just like
+# this one from scratch.
+#
+# Hand-computed expectations (asserted in tests/scorers/test_trace_agent.py).
+# Inversions = ordered pairs of golden steps appearing out of order (an
+# absent step counts as maximally late, flipping it against what follows):
+#   exact-trace:    exact match                     -> PASS, inversions 0, extra 0
+#   out-of-order:   [act,verify] both precede plan  -> FAIL, inversions 2, extra 0
+#   missing-verify: verify absent (flips vs report) -> FAIL, inversions 1, extra 0
+#   extra-step:     act/plan flipped, +celebrate    -> FAIL, inversions 1, extra 1
+# Aggregates: steps_exact RATE = 1/4 = 0.25  (gated, higher_better)
+#             order_inversions MEAN = (0+2+1+1)/4 = 1.0  (gated, LOWER_BETTER)
+#             extra_steps MEAN = 1/4 = 0.25  (informational)
+config_version: 1
+project: trace-agent-demo
+scorer: "eval_pipeline.scorers.trace_agent:TraceAgentScorer"
+cases:
+  - id: exact-trace
+    input:
+      task: "Summarize the quarterly report"
+    golden:
+      expected_steps: ["search", "plan", "act", "verify", "report"]
+      actual_trace:   ["search", "plan", "act", "verify", "report"]
+    metadata:
+      note: "perfectly ordered trace"
+  - id: out-of-order
+    input:
+      task: "Refactor the billing module"
+    golden:
+      expected_steps: ["search", "plan", "act", "verify", "report"]
+      actual_trace:   ["search", "act", "verify", "plan", "report"]
+    metadata:
+      note: "agent ran act before plan; verify/plan out of order"
+  - id: missing-verify
+    input:
+      task: "Draft launch announcement"
+    golden:
+      expected_steps: ["search", "plan", "act", "verify", "report"]
+      actual_trace:   ["search", "plan", "act", "report"]
+    metadata:
+      note: "agent skipped the verify step entirely"
+  - id: extra-step
+    input:
+      task: "Triage overnight alerts"
+    golden:
+      expected_steps: ["search", "plan", "act", "verify", "report"]
+      actual_trace:   ["search", "act", "plan", "verify", "report", "celebrate"]
+    metadata:
+      note: "one reordered pair plus an unexpected 'celebrate' step"

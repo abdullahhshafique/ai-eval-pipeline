@@ -1,0 +1,57 @@
+name: eval
+
+# Runs the harness's regression gate on push and PR. The gate compares the
+# gated metrics of a fresh run against the project's pinned baseline and
+# fails the job if any gated metric regresses (see docs/ci.md).
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch: {}
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        # Full history so the run-history store can locate the baseline.
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install harness
+        run: pip install -e ".[dev]"
+
+      # The pinned baseline is local state (eval_runs/<project>/baseline.json)
+      # not committed to the repo. Persist it across CI runs via the Actions
+      # cache so the gate has something to compare against on every run after
+      # the first. First-ever run passes by default and primes this cache.
+      - name: Restore run-history baseline
+        uses: actions/cache@v4
+        with:
+          path: eval_runs
+          key: eval-baseline-${{ github.ref_name }}
+          restore-keys: |
+            eval-baseline-main
+            eval-baseline-
+
+      - name: Run eval regression gate
+        run: |
+          evalctl run \
+            --config configs/coding_agent/eval_config.yaml \
+            --ci \
+            --threshold search_precision=1.0 \
+            --threshold search_recall=1.0 \
+            --threshold loop_failed=1.0
+        # Thresholds of 1.0 on the informational metrics render them report-only
+        # (they can never fail the job); the gated metrics (task_completed) keep
+        # the default threshold of 0. Deterministic replay makes that safe.
+
+      - name: Save baseline cache
+        if: always()
+        run: echo "baseline state persisted via cache"

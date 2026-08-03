@@ -1,0 +1,65 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "eval-pipeline"
+version = "0.1.0"
+description = "Pluggable evaluation harness for scoring agent outputs across the agentic-software-house project track."
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2.5",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-cov>=4.1",
+    "mypy>=1.8",
+    "ruff>=0.2",
+    "black>=24.1",
+    "types-PyYAML>=6.0",
+]
+
+[project.scripts]
+evalctl = "eval_pipeline.cli.main:cli"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+eval_pipeline = ["py.typed"]
+
+[tool.black]
+line-length = 88
+target-version = ["py311"]
+
+[tool.ruff]
+line-length = 88
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "UP", "B", "C4", "SIM"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+disallow_any_generics = true
+no_implicit_optional = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+warn_return_any = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--cov=eval_pipeline --cov-report=term-missing"
+# eval_pipeline.core.models.TestCase is a domain data model, not a pytest
+# test class — its name matches Architecture.md's data model vocabulary
+# deliberately, so we suppress pytest's naming-convention collection
+# warning here rather than renaming the model to dodge it.
+filterwarnings = [
+    "ignore:cannot collect test class 'TestCase':UserWarning",
+]
